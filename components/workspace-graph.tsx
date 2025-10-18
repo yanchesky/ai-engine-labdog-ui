@@ -24,103 +24,141 @@ import { cn } from "@/lib/utils"
 import { DepartmentTeamEdge, OrganizationDepartmentEdge } from "./custom-edges"
 
 const mockData = {
-  organization: {
-    id: "global",
-    name: "PharmaCorp Research",
-    totalBudget: "$30.5M",
-    totalDepartments: 3,
-  },
+  id: "company_001",
+  name: "Lab_Company",
+  type: "company",
+  identity_context: "Research and development lab focused on cutting-edge technology solutions in AI, data processing, and cloud infrastructure",
   departments: [
     {
-      id: "oncology",
-      name: "Oncology Research",
-      budget: "$12.5M",
-      projects: [
-        { name: "ONCO-247", phase: "Phase III", target: "Breast Cancer" },
-        { name: "ONCO-189", phase: "Phase II", target: "Lung Cancer" },
-        { name: "ONCO-312", phase: "Phase I", target: "Melanoma" },
-      ],
+      id: "dept_001",
+      name: "Engineering",
+      type: "department",
+      identity_context: "Engineering Department specializing in software development, infrastructure, and system architecture",
       teams: [
         {
-          id: "solid-tumors",
-          name: "Solid Tumors",
-          members: ["Dr. Sarah Chen (Lead)", "Dr. Marcus Johnson", "Dr. Emily Zhang", "Alex Kumar", "Priya Patel"],
-          compounds: ["ONCO-247", "ONCO-312"],
-          status: "Active - Phase III trials ongoing",
-          publications: 18,
-          milestones: "Q2 2025: Phase III completion",
+          id: "team_001",
+          name: "Backend_Team",
+          type: "team",
+          identity_context: "Development team focused on backend systems, APIs, and microservices architecture",
+          employees: [
+            {
+              id: "emp_001",
+              name: "John Doe",
+              role: "Python Backend Developer",
+              type: "employee",
+              identity_context: "Expert in FastAPI, Django, and async Python. 5 years experience with microservices and RESTful API design.",
+              work_record: [],
+              context: "8 years of professional experience in Python Backend Developer"
+            },
+            {
+              id: "emp_002",
+              name: "Jane Smith",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Specialist in Apache Kafka and Spark. Expert in building real-time data pipelines with 4 years experience.",
+              work_record: [],
+              context: "8 years of professional experience in Data Engineer"
+            },
+            {
+              id: "emp_003",
+              name: "Mike Johnson",
+              role: "Python Backend Developer",
+              type: "employee",
+              identity_context: "Senior backend developer with Django expertise. Strong focus on scalable architecture and API performance.",
+              work_record: [],
+              context: "8 years of professional experience in Python Backend Developer"
+            }
+          ]
         },
         {
-          id: "hematology",
-          name: "Hematological Malignancies",
-          members: ["Dr. Lisa Martinez (Lead)", "James Wilson", "Anna Kowalski"],
-          compounds: ["ONCO-189"],
-          status: "Active - Patient enrollment",
-          publications: 12,
-          milestones: "Q3 2025: Phase II interim analysis",
-        },
-      ],
+          id: "team_002",
+          name: "Infrastructure_Team",
+          type: "team",
+          identity_context: "Team focused on DevOps, cloud infrastructure, and platform engineering",
+          employees: [
+            {
+              id: "emp_004",
+              name: "Sarah Wilson",
+              role: "DevOps Engineer",
+              type: "employee",
+              identity_context: "Kubernetes and Docker expert. AWS certified with 6 years experience in CI/CD and infrastructure automation.",
+              work_record: [],
+              context: "5 years of professional experience in DevOps Engineer"
+            },
+            {
+              id: "emp_005",
+              name: "Tom Brown",
+              role: "DevOps Engineer",
+              type: "employee",
+              identity_context: "Terraform specialist. Expert in infrastructure as code and cloud cost optimization.",
+              work_record: [],
+              context: "5 years of professional experience in DevOps Engineer"
+            }
+          ]
+        }
+      ]
     },
     {
-      id: "neurology",
-      name: "Neurology & CNS",
-      budget: "$9.8M",
-      projects: [
-        { name: "NEURO-451", phase: "Phase II", target: "Alzheimer's Disease" },
-        { name: "NEURO-523", phase: "Phase I", target: "Parkinson's Disease" },
-        { name: "NEURO-678", phase: "Preclinical", target: "Multiple Sclerosis" },
-      ],
+      id: "dept_002",
+      name: "Data_Science",
+      type: "department",
+      identity_context: "Data Science Department specializing in machine learning, data engineering, and analytics",
       teams: [
         {
-          id: "neurodegen",
-          name: "Neurodegenerative Diseases",
-          members: ["Dr. Robert Kim (Lead)", "Dr. Jennifer Lee", "Michael Torres", "Sofia Andersson"],
-          compounds: ["NEURO-451", "NEURO-523"],
-          status: "Active - Biomarker validation",
-          publications: 15,
-          milestones: "Q4 2025: Phase II data readout",
+          id: "team_003",
+          name: "ML_Team",
+          type: "team",
+          identity_context: "Team focused on machine learning model development and deployment",
+          employees: [
+            {
+              id: "emp_006",
+              name: "Emily Chen",
+              role: "ML Engineer",
+              type: "employee",
+              identity_context: "ML Engineer with TensorFlow and PyTorch expertise. Specialized in NLP and computer vision with 5 years experience.",
+              work_record: [],
+              context: "5 years of professional experience in ML Engineer"
+            },
+            {
+              id: "emp_007",
+              name: "David Lee",
+              role: "ML Engineer",
+              type: "employee",
+              identity_context: "MLOps specialist focused on model deployment and monitoring. Strong Python and Kubernetes skills.",
+              work_record: [],
+              context: "4 years of professional experience in ML Engineer"
+            }
+          ]
         },
         {
-          id: "neuroimmune",
-          name: "Neuroimmunology",
-          members: ["Dr. David Park (Lead)", "Emma Watson", "Carlos Rodriguez"],
-          compounds: ["NEURO-678"],
-          status: "Preclinical - IND preparation",
-          publications: 9,
-          milestones: "Q1 2026: IND submission",
-        },
-      ],
-    },
-    {
-      id: "cardio",
-      name: "Cardiovascular",
-      budget: "$8.2M",
-      projects: [
-        { name: "CARDIO-892", phase: "Phase III", target: "Heart Failure" },
-        { name: "CARDIO-734", phase: "Phase II", target: "Hypertension" },
-      ],
-      teams: [
-        {
-          id: "heart-failure",
-          name: "Heart Failure Research",
-          members: ["Dr. Amanda Foster (Lead)", "Dr. Kevin Nguyen", "Rachel Green", "Tom Anderson"],
-          compounds: ["CARDIO-892"],
-          status: "Active - Pivotal trial",
-          publications: 22,
-          milestones: "Q3 2025: NDA submission",
-        },
-        {
-          id: "metabolic-cardio",
-          name: "Metabolic Cardiovascular",
-          members: ["Dr. Patricia Moore (Lead)", "Daniel Kim", "Laura Santos"],
-          compounds: ["CARDIO-734"],
-          status: "Active - Dose optimization",
-          publications: 11,
-          milestones: "Q4 2025: Phase II completion",
-        },
-      ],
-    },
-  ],
+          id: "team_004",
+          name: "Data_Platform_Team",
+          type: "team",
+          identity_context: "Team focused on data pipelines, ETL, and analytics infrastructure",
+          employees: [
+            {
+              id: "emp_008",
+              name: "Lisa Martinez",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Senior Data Engineer with expertise in Kafka, Airflow, and Spark. 7 years experience in large-scale data systems.",
+              work_record: [],
+              context: "6 years of professional experience in Data Engineer"
+            },
+            {
+              id: "emp_009",
+              name: "Robert Taylor",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Real-time data processing expert. Specialized in stream processing and data quality monitoring.",
+              work_record: [],
+              context: "7 years of professional experience in Data Engineer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
 
 function OrganizationNode({ data }: { data: any }) {
@@ -143,21 +181,20 @@ function OrganizationNode({ data }: { data: any }) {
         </div>
         <div className="flex-1">
           <h3 className="font-bold text-xl text-foreground">{data.label}</h3>
-          <p className="text-sm text-muted-foreground">Organization Overview</p>
+          <p className="text-sm text-muted-foreground">Company Overview</p>
         </div>
       </div>
       {isHovered && (
         <div className="mt-4 pt-4 border-t border-border space-y-3">
           <div className="flex items-center gap-2 text-sm">
-            <DollarSign className="h-4 w-4 text-primary" />
-            <span className="font-semibold text-foreground">Total Budget: {data.totalBudget}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
             <Building2 className="h-4 w-4 text-primary" />
             <span className="font-semibold text-foreground">{data.totalDepartments} Departments</span>
           </div>
+          <div className="mt-2">
+            <p className="text-xs text-muted-foreground">{data.context}</p>
+          </div>
           <div className="mt-2 pt-2 border-t border-border">
-            <p className="text-xs text-muted-foreground italic">Click to view global overview</p>
+            <p className="text-xs text-muted-foreground italic">Click to view company overview</p>
           </div>
         </div>
       )}
@@ -192,22 +229,8 @@ function DepartmentNode({ data }: { data: any }) {
       </div>
       {isHovered && (
         <div className="mt-4 pt-4 border-t border-border space-y-3">
-          <div className="flex items-center gap-2 text-sm">
-            <DollarSign className="h-4 w-4 text-primary" />
-            <span className="font-semibold text-foreground">{data.budget}</span>
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Active Projects</p>
-            {data.projects.map((project: any, idx: number) => (
-              <div key={idx} className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-foreground">{project.name}</span>
-                <div className="flex gap-1">
-                  <Badge variant="secondary" className="text-xs px-2 py-0.5">
-                    {project.phase}
-                  </Badge>
-                </div>
-              </div>
-            ))}
+          <div className="mt-2">
+            <p className="text-xs text-muted-foreground">{data.context}</p>
           </div>
         </div>
       )}
@@ -222,6 +245,7 @@ function TeamNode({ data }: { data: any }) {
   return (
     <>
       <Handle type="target" position={Position.Top} />
+      <Handle type="source" position={Position.Bottom} />
       <Card
         className={cn(
           "p-4 min-w-[240px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
@@ -236,39 +260,53 @@ function TeamNode({ data }: { data: any }) {
         </div>
         <div className="flex-1">
           <h4 className="font-semibold text-base text-foreground">{data.label}</h4>
-          <p className="text-xs text-muted-foreground">{data.memberCount} members</p>
+          <p className="text-xs text-muted-foreground">{data.employeeCount} employees</p>
         </div>
       </div>
       {isHovered && (
         <div className="mt-3 pt-3 border-t border-border space-y-3">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Team Members</p>
-            {data.members.map((member: string, idx: number) => (
-              <p key={idx} className="text-xs text-foreground leading-relaxed">
-                {member}
-              </p>
-            ))}
+          <div className="mt-2">
+            <p className="text-xs text-muted-foreground">{data.context}</p>
           </div>
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Compounds</p>
-            <div className="flex gap-1 flex-wrap">
-              {data.compounds.map((compound: string, idx: number) => (
-                <Badge key={idx} variant="secondary" className="text-xs px-2 py-0.5">
-                  <Pill className="h-3 w-3 mr-1" />
-                  {compound}
-                </Badge>
-              ))}
-            </div>
+        </div>
+      )}
+      </Card>
+    </>
+  )
+}
+
+function EmployeeNode({ data }: { data: any }) {
+  const [isHovered, setIsHovered] = useState(false)
+
+  return (
+    <>
+      <Handle type="target" position={Position.Top} />
+      <Card
+        className={cn(
+          "p-4 min-w-[220px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
+          data.selected ? "border-primary shadow-md shadow-primary/20" : "border-border hover:border-primary/30",
+        )}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 ring-1 ring-primary/15">
+          <Users className="h-5 w-5 text-primary" />
+        </div>
+        <div className="flex-1">
+          <h4 className="font-semibold text-sm text-foreground">{data.label}</h4>
+          <p className="text-xs text-muted-foreground">{data.role}</p>
+        </div>
+      </div>
+      {isHovered && (
+        <div className="mt-3 pt-3 border-t border-border space-y-2">
+          <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">{data.identity_context}</p>
           </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <Target className="h-3.5 w-3.5 text-primary" />
-              <p className="text-xs text-foreground font-medium">{data.status}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-3.5 w-3.5 text-primary" />
-              <p className="text-xs text-muted-foreground">{data.milestones}</p>
-            </div>
+          <div className="space-y-1">
+            <Badge variant="secondary" className="text-xs px-2 py-0.5">
+              {data.experience}
+            </Badge>
           </div>
         </div>
       )}
@@ -278,14 +316,16 @@ function TeamNode({ data }: { data: any }) {
 }
 
 const nodeTypes = {
-  organization: OrganizationNode,
+  company: OrganizationNode,
   department: DepartmentNode,
   team: TeamNode,
+  employee: EmployeeNode,
 }
 
 const edgeTypes = {
   departmentTeam: DepartmentTeamEdge,
   organizationDepartment: OrganizationDepartmentEdge,
+  teamEmployee: DepartmentTeamEdge,
 }
 
 interface WorkspaceGraphProps {
@@ -315,48 +355,43 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
     const nodes: Node[] = []
     const edges: Edge[] = []
 
-    // Add organization node at the top center
+    // Add company node at the top center
     nodes.push({
-      id: mockData.organization.id,
-      type: "organization",
+      id: mockData.id,
+      type: "company",
       position: { x: 0, y: -300 },
       width: 320,
       height: 200,
       data: {
-        label: mockData.organization.name,
-        totalBudget: mockData.organization.totalBudget,
-        totalDepartments: mockData.organization.totalDepartments,
-        selected: selectedWorkspace === mockData.organization.id,
+        label: mockData.name,
+        totalDepartments: mockData.departments.length,
+        context: mockData.identity_context,
+        selected: selectedWorkspace === mockData.id,
       },
     })
-    console.log("✅ Created organization node:", mockData.organization.id)
+    console.log("✅ Created company node:", mockData.id)
 
-    const departmentSpacing = 500
+    const departmentSpacing = 600
     const totalWidth = mockData.departments.length * departmentSpacing
     const startX = -totalWidth / 2 + departmentSpacing / 2
 
     mockData.departments.forEach((dept, deptIndex) => {
       const deptX = startX + deptIndex * departmentSpacing
-      const deptY = 0
+      const deptY = 100
 
-      // Add edge from organization to department
-      const orgEdge = {
-        id: `${mockData.organization.id}-${dept.id}`,
-        source: mockData.organization.id,
+      // Add edge from company to department
+      const companyEdge = {
+        id: `${mockData.id}-${dept.id}`,
+        source: mockData.id,
         target: dept.id,
         type: "organizationDepartment",
-        animated: selectedWorkspace === mockData.organization.id,
+        animated: selectedWorkspace === mockData.id,
         style: {
-          stroke: selectedWorkspace === mockData.organization.id ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
-          strokeWidth: selectedWorkspace === mockData.organization.id ? 3 : 2,
+          stroke: selectedWorkspace === mockData.id ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
+          strokeWidth: selectedWorkspace === mockData.id ? 3 : 2,
         },
       }
-      console.log(`➕ Creating org→dept edge: ${orgEdge.id}`, {
-        animated: orgEdge.animated,
-        stroke: orgEdge.style.stroke,
-        strokeWidth: orgEdge.style.strokeWidth,
-      })
-      edges.push(orgEdge)
+      edges.push(companyEdge)
 
       nodes.push({
         id: dept.id,
@@ -367,19 +402,17 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
         data: {
           label: dept.name,
           teams: dept.teams.length,
-          budget: dept.budget,
-          projects: dept.projects,
+          context: dept.identity_context,
           selected: selectedWorkspace === dept.id,
         },
       })
 
       // Stagger teams vertically to prevent overlap between departments
-      // Middle department (index 1) teams go higher, outer departments go lower
-      const baseTeamYOffset = 500
-      const yStagger = deptIndex === 1 ? -200 : 0 // Middle department teams 200px higher
+      const baseTeamYOffset = 400
+      const yStagger = deptIndex === 1 ? -100 : 0
       const teamYOffset = baseTeamYOffset + yStagger
 
-      const teamSpacing = 350
+      const teamSpacing = 400
       const teamStartX = deptX - ((dept.teams.length - 1) * teamSpacing) / 2
 
       dept.teams.forEach((team, teamIndex) => {
@@ -394,12 +427,8 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
           height: 180,
           data: {
             label: team.name,
-            memberCount: team.members.length,
-            members: team.members,
-            compounds: team.compounds,
-            status: team.status,
-            publications: team.publications,
-            milestones: team.milestones,
+            employeeCount: team.employees.length,
+            context: team.identity_context,
             selected: team.id === selectedWorkspace,
           },
         })
@@ -415,20 +444,53 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
             strokeWidth: team.id === selectedWorkspace ? 3 : 2,
           },
         }
-        console.log(`➕ Creating dept→team edge: ${teamEdge.id}`, {
-          animated: teamEdge.animated,
-          stroke: teamEdge.style.stroke,
-          strokeWidth: teamEdge.style.strokeWidth,
-        })
         edges.push(teamEdge)
+
+        // Add employees for this team
+        const employeeSpacing = 280
+        const employeeStartX = teamX - ((team.employees.length - 1) * employeeSpacing) / 2
+        const employeeY = teamY + 350
+
+        team.employees.forEach((employee, empIndex) => {
+          const empX = employeeStartX + empIndex * employeeSpacing
+
+          nodes.push({
+            id: employee.id,
+            type: "employee",
+            position: { x: empX, y: employeeY },
+            width: 220,
+            height: 140,
+            data: {
+              label: employee.name,
+              role: employee.role,
+              identity_context: employee.identity_context,
+              experience: employee.context,
+              selected: employee.id === selectedWorkspace,
+            },
+          })
+
+          const employeeEdge = {
+            id: `${team.id}-${employee.id}`,
+            source: team.id,
+            target: employee.id,
+            type: "teamEmployee",
+            animated: employee.id === selectedWorkspace,
+            style: {
+              stroke: employee.id === selectedWorkspace ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
+              strokeWidth: employee.id === selectedWorkspace ? 3 : 2,
+            },
+          }
+          edges.push(employeeEdge)
+        })
       })
     })
 
     console.log("📊 Summary:", {
       totalNodes: nodes.length,
       totalEdges: edges.length,
-      orgToDepEdges: edges.filter((e) => e.type === "organizationDepartment").length,
+      companyToDeptEdges: edges.filter((e) => e.type === "organizationDepartment").length,
       deptToTeamEdges: edges.filter((e) => e.type === "departmentTeam").length,
+      teamToEmpEdges: edges.filter((e) => e.type === "teamEmployee").length,
     })
     return { initialNodes: nodes, initialEdges: edges }
   }, [selectedWorkspace])
@@ -495,15 +557,15 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
 
     setEdges((eds) =>
       eds.map((edge) => {
-        const isOrgSelected = selectedWorkspace === mockData.organization.id
-        const isEdgeFromOrg = edge.source === mockData.organization.id
+        const isCompanySelected = selectedWorkspace === mockData.id
+        const isEdgeFromCompany = edge.source === mockData.id
         const isTargetSelected = edge.target === selectedWorkspace
         const isSourceSelected = edge.source === selectedWorkspace
-        const shouldAnimate = isTargetSelected || isSourceSelected || (isOrgSelected && isEdgeFromOrg)
+        const shouldAnimate = isTargetSelected || isSourceSelected || (isCompanySelected && isEdgeFromCompany)
 
         console.log(`  Edge ${edge.id}:`, {
-          isOrgSelected,
-          isEdgeFromOrg,
+          isCompanySelected,
+          isEdgeFromCompany,
           isTargetSelected,
           isSourceSelected,
           shouldAnimate,
@@ -527,9 +589,11 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
     (_: any, node: Node) => {
       if (node.type === "team") {
         onWorkspaceSelect(node.id === selectedWorkspace ? null : node.id)
-      } else if (node.type === "organization") {
+      } else if (node.type === "company") {
         onWorkspaceSelect(node.id === selectedWorkspace ? null : node.id)
       } else if (node.type === "department") {
+        onWorkspaceSelect(node.id === selectedWorkspace ? null : node.id)
+      } else if (node.type === "employee") {
         onWorkspaceSelect(node.id === selectedWorkspace ? null : node.id)
       }
     },
@@ -570,9 +634,9 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
           position="top-left"
           className="bg-card/95 backdrop-blur-md p-5 rounded-xl border border-border shadow-xl"
         >
-          <h2 className="text-xl font-bold text-foreground mb-2">Drug Research Facility</h2>
+          <h2 className="text-xl font-bold text-foreground mb-2">Lab Company Workspace</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Departments → Research Teams • Click team to focus • Hover for details
+            Company → Departments → Teams → Employees • Click to focus • Hover for details
           </p>
         </Panel>
       </ReactFlow>

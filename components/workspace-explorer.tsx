@@ -11,56 +11,141 @@ import WorkspaceGraph from "./workspace-graph"
 
 // Mock data structure
 const mockData = {
+  id: "company_001",
+  name: "Lab_Company",
+  type: "company",
+  identity_context: "Research and development lab focused on cutting-edge technology solutions in AI, data processing, and cloud infrastructure",
   departments: [
     {
-      id: "oncology",
-      name: "Oncology Research",
+      id: "dept_001",
+      name: "Engineering",
+      type: "department",
+      identity_context: "Engineering Department specializing in software development, infrastructure, and system architecture",
       teams: [
         {
-          id: "solid-tumors",
-          name: "Solid Tumors",
-          workspaces: [],
+          id: "team_001",
+          name: "Backend_Team",
+          type: "team",
+          identity_context: "Development team focused on backend systems, APIs, and microservices architecture",
+          employees: [
+            {
+              id: "emp_001",
+              name: "John Doe",
+              role: "Python Backend Developer",
+              type: "employee",
+              identity_context: "Expert in FastAPI, Django, and async Python. 5 years experience with microservices and RESTful API design.",
+              work_record: [],
+              context: "8 years of professional experience in Python Backend Developer"
+            },
+            {
+              id: "emp_002",
+              name: "Jane Smith",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Specialist in Apache Kafka and Spark. Expert in building real-time data pipelines with 4 years experience.",
+              work_record: [],
+              context: "8 years of professional experience in Data Engineer"
+            },
+            {
+              id: "emp_003",
+              name: "Mike Johnson",
+              role: "Python Backend Developer",
+              type: "employee",
+              identity_context: "Senior backend developer with Django expertise. Strong focus on scalable architecture and API performance.",
+              work_record: [],
+              context: "8 years of professional experience in Python Backend Developer"
+            }
+          ]
         },
         {
-          id: "hematology",
-          name: "Hematological Malignancies",
-          workspaces: [],
-        },
-      ],
+          id: "team_002",
+          name: "Infrastructure_Team",
+          type: "team",
+          identity_context: "Team focused on DevOps, cloud infrastructure, and platform engineering",
+          employees: [
+            {
+              id: "emp_004",
+              name: "Sarah Wilson",
+              role: "DevOps Engineer",
+              type: "employee",
+              identity_context: "Kubernetes and Docker expert. AWS certified with 6 years experience in CI/CD and infrastructure automation.",
+              work_record: [],
+              context: "5 years of professional experience in DevOps Engineer"
+            },
+            {
+              id: "emp_005",
+              name: "Tom Brown",
+              role: "DevOps Engineer",
+              type: "employee",
+              identity_context: "Terraform specialist. Expert in infrastructure as code and cloud cost optimization.",
+              work_record: [],
+              context: "5 years of professional experience in DevOps Engineer"
+            }
+          ]
+        }
+      ]
     },
     {
-      id: "neurology",
-      name: "Neurology & CNS",
+      id: "dept_002",
+      name: "Data_Science",
+      type: "department",
+      identity_context: "Data Science Department specializing in machine learning, data engineering, and analytics",
       teams: [
         {
-          id: "neurodegen",
-          name: "Neurodegenerative Diseases",
-          workspaces: [],
+          id: "team_003",
+          name: "ML_Team",
+          type: "team",
+          identity_context: "Team focused on machine learning model development and deployment",
+          employees: [
+            {
+              id: "emp_006",
+              name: "Emily Chen",
+              role: "ML Engineer",
+              type: "employee",
+              identity_context: "ML Engineer with TensorFlow and PyTorch expertise. Specialized in NLP and computer vision with 5 years experience.",
+              work_record: [],
+              context: "5 years of professional experience in ML Engineer"
+            },
+            {
+              id: "emp_007",
+              name: "David Lee",
+              role: "ML Engineer",
+              type: "employee",
+              identity_context: "MLOps specialist focused on model deployment and monitoring. Strong Python and Kubernetes skills.",
+              work_record: [],
+              context: "4 years of professional experience in ML Engineer"
+            }
+          ]
         },
         {
-          id: "neuroimmune",
-          name: "Neuroimmunology",
-          workspaces: [],
-        },
-      ],
-    },
-    {
-      id: "cardio",
-      name: "Cardiovascular",
-      teams: [
-        {
-          id: "heart-failure",
-          name: "Heart Failure Research",
-          workspaces: [],
-        },
-        {
-          id: "metabolic-cardio",
-          name: "Metabolic Cardiovascular",
-          workspaces: [],
-        },
-      ],
-    },
-  ],
+          id: "team_004",
+          name: "Data_Platform_Team",
+          type: "team",
+          identity_context: "Team focused on data pipelines, ETL, and analytics infrastructure",
+          employees: [
+            {
+              id: "emp_008",
+              name: "Lisa Martinez",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Senior Data Engineer with expertise in Kafka, Airflow, and Spark. 7 years experience in large-scale data systems.",
+              work_record: [],
+              context: "6 years of professional experience in Data Engineer"
+            },
+            {
+              id: "emp_009",
+              name: "Robert Taylor",
+              role: "Data Engineer",
+              type: "employee",
+              identity_context: "Real-time data processing expert. Specialized in stream processing and data quality monitoring.",
+              work_record: [],
+              context: "7 years of professional experience in Data Engineer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
 
 export default function WorkspaceExplorer() {
@@ -72,12 +157,12 @@ export default function WorkspaceExplorer() {
     setSelectedWorkspace(workspaceId)
 
     if (workspaceId) {
-      // Check if it's the global/organization view
-      if (workspaceId === "global") {
+      // Check if it's the company view
+      if (workspaceId === mockData.id) {
         setMessages([
           {
             role: "assistant",
-            content: `Chat focused on global department overview. Ask me anything about the organization, all departments, or cross-department insights.`,
+            content: `Chat focused on ${mockData.name}. Ask me anything about the company, all departments, or cross-department insights.`,
           },
         ])
       } else {
@@ -86,12 +171,12 @@ export default function WorkspaceExplorer() {
 
         if (department) {
           const totalTeams = department.teams.length
-          const totalWorkspaces = department.teams.flatMap((t) => t.workspaces).length
+          const totalEmployees = department.teams.flatMap((t) => t.employees).length
 
           setMessages([
             {
               role: "assistant",
-              content: `Chat focused on ${department.name} department. Ask me anything about the ${totalTeams} teams, ${totalWorkspaces} workspaces, or department-wide activities.`,
+              content: `Chat focused on ${department.name} department. Ask me anything about the ${totalTeams} teams, ${totalEmployees} employees, or department-wide activities.`,
             },
           ])
         } else {
@@ -101,26 +186,26 @@ export default function WorkspaceExplorer() {
             .find((t) => t.id === workspaceId)
 
           if (team) {
-            const totalWorkspaces = team.workspaces.length
+            const totalEmployees = team.employees.length
 
             setMessages([
               {
                 role: "assistant",
-                content: `Chat focused on ${team.name} team. Ask me anything about the ${totalWorkspaces} workspaces, team members, or team-wide activities.`,
+                content: `Chat focused on ${team.name} team. Ask me anything about the ${totalEmployees} employees, team projects, or team-wide activities.`,
               },
             ])
           } else {
-            // Check if it's a workspace
-            const workspace = mockData.departments
+            // Check if it's an employee
+            const employee = mockData.departments
               .flatMap((d) => d.teams)
-              .flatMap((t) => t.workspaces)
-              .find((w) => w.id === workspaceId)
+              .flatMap((t) => t.employees)
+              .find((e) => e.id === workspaceId)
 
-            if (workspace) {
+            if (employee) {
               setMessages([
                 {
                   role: "assistant",
-                  content: `Chat focused on ${workspace.name}'s workspace. Ask me anything about their notes, experiments, or publications.`,
+                  content: `Chat focused on ${employee.name}, ${employee.role}. Ask me anything about their work, experience, or projects.`,
                 },
               ])
             }
@@ -141,17 +226,19 @@ export default function WorkspaceExplorer() {
     setTimeout(() => {
       let response = ""
 
-      if (selectedWorkspace === "global") {
-        // Global/organization view response
+      if (selectedWorkspace === mockData.id) {
+        // Company view response
         const totalTeams = mockData.departments.flatMap((d) => d.teams).length
+        const totalEmployees = mockData.departments.flatMap((d) => d.teams).flatMap((t) => t.employees).length
 
-        response = `Global overview: PharmaCorp Research has ${mockData.departments.length} departments with ${totalTeams} research teams. I can provide insights across departments or help you drill down into specific therapeutic areas.`
+        response = `Company overview: ${mockData.name} has ${mockData.departments.length} departments with ${totalTeams} teams and ${totalEmployees} employees. I can provide insights across departments or help you drill down into specific areas.`
       } else if (selectedWorkspace) {
         // Check if it's a department
         const department = mockData.departments.find((d) => d.id === selectedWorkspace)
 
         if (department) {
-          response = `${department.name} is one of our key therapeutic areas. With ${department.teams.length} specialized teams, we're advancing multiple research programs. What would you like to know about this department?`
+          const totalEmployees = department.teams.flatMap((t) => t.employees).length
+          response = `${department.name} is one of our key departments. With ${department.teams.length} teams and ${totalEmployees} employees, we're working on cutting-edge projects. What would you like to know about this department?`
         } else {
           // Check if it's a team
           const team = mockData.departments
@@ -159,13 +246,23 @@ export default function WorkspaceExplorer() {
             .find((t) => t.id === selectedWorkspace)
 
           if (team) {
-            response = `${team.name} is focused on critical research in their therapeutic area. I can provide details about their ongoing projects, team members, and research milestones.`
+            response = `${team.name} has ${team.employees.length} employees focused on their specialized area. I can provide details about their ongoing projects, team members, and achievements.`
           } else {
-            response = `I can help you explore the research facility. Try clicking on a department or team to focus the conversation.`
+            // Check if it's an employee
+            const employee = mockData.departments
+              .flatMap((d) => d.teams)
+              .flatMap((t) => t.employees)
+              .find((e) => e.id === selectedWorkspace)
+
+            if (employee) {
+              response = `${employee.name} is a ${employee.role}. ${employee.identity_context} I can help you learn more about their work and experience.`
+            } else {
+              response = `I can help you explore the company. Try clicking on a department, team, or employee to focus the conversation.`
+            }
           }
         }
       } else {
-        response = `I can help you explore all research areas across PharmaCorp. Try clicking on a department or team to focus the conversation.`
+        response = `I can help you explore ${mockData.name}. Try clicking on a department, team, or employee to focus the conversation.`
       }
 
       setMessages((prev) => [...prev, { role: "assistant", content: response }])
@@ -200,15 +297,19 @@ export default function WorkspaceExplorer() {
           {selectedWorkspace ? (
             <Badge variant="outline" className="text-xs">
               Focused on{" "}
-              {selectedWorkspace === "global"
-                ? "Global Department"
+              {selectedWorkspace === mockData.id
+                ? mockData.name
                 : mockData.departments.find((d) => d.id === selectedWorkspace)?.name ||
                   mockData.departments
                     .flatMap((d) => d.teams)
-                    .find((t) => t.id === selectedWorkspace)?.name}
+                    .find((t) => t.id === selectedWorkspace)?.name ||
+                  mockData.departments
+                    .flatMap((d) => d.teams)
+                    .flatMap((t) => t.employees)
+                    .find((e) => e.id === selectedWorkspace)?.name}
             </Badge>
           ) : (
-            <p className="text-xs text-muted-foreground">Ask about any workspace or click one to focus</p>
+            <p className="text-xs text-muted-foreground">Ask about any entity or click one to focus</p>
           )}
         </div>
 
