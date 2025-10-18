@@ -95,19 +95,35 @@ export default function WorkspaceExplorer() {
             },
           ])
         } else {
-          // Check if it's a team/workspace
-          const workspace = mockData.departments
+          // Check if it's a team
+          const team = mockData.departments
             .flatMap((d) => d.teams)
-            .flatMap((t) => t.workspaces)
-            .find((w) => w.id === workspaceId)
+            .find((t) => t.id === workspaceId)
 
-          if (workspace) {
+          if (team) {
+            const totalWorkspaces = team.workspaces.length
+
             setMessages([
               {
                 role: "assistant",
-                content: `Chat focused on ${workspace.name}'s workspace. Ask me anything about their notes, experiments, or publications.`,
+                content: `Chat focused on ${team.name} team. Ask me anything about the ${totalWorkspaces} workspaces, team members, or team-wide activities.`,
               },
             ])
+          } else {
+            // Check if it's a workspace
+            const workspace = mockData.departments
+              .flatMap((d) => d.teams)
+              .flatMap((t) => t.workspaces)
+              .find((w) => w.id === workspaceId)
+
+            if (workspace) {
+              setMessages([
+                {
+                  role: "assistant",
+                  content: `Chat focused on ${workspace.name}'s workspace. Ask me anything about their notes, experiments, or publications.`,
+                },
+              ])
+            }
           }
         }
       }
