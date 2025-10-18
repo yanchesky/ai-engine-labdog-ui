@@ -22,144 +22,7 @@ import { Badge } from "@/components/ui/badge"
 import { Building2, Users, Pill, TrendingUp, DollarSign, Target, Building } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DepartmentTeamEdge, OrganizationDepartmentEdge } from "./custom-edges"
-
-const mockData = {
-  id: "company_001",
-  name: "Lab_Company",
-  type: "company",
-  identity_context: "Research and development lab focused on cutting-edge technology solutions in AI, data processing, and cloud infrastructure",
-  departments: [
-    {
-      id: "dept_001",
-      name: "Engineering",
-      type: "department",
-      identity_context: "Engineering Department specializing in software development, infrastructure, and system architecture",
-      teams: [
-        {
-          id: "team_001",
-          name: "Backend_Team",
-          type: "team",
-          identity_context: "Development team focused on backend systems, APIs, and microservices architecture",
-          employees: [
-            {
-              id: "emp_001",
-              name: "John Doe",
-              role: "Python Backend Developer",
-              type: "employee",
-              identity_context: "Expert in FastAPI, Django, and async Python. 5 years experience with microservices and RESTful API design.",
-              work_record: [],
-              context: "8 years of professional experience in Python Backend Developer"
-            },
-            {
-              id: "emp_002",
-              name: "Jane Smith",
-              role: "Data Engineer",
-              type: "employee",
-              identity_context: "Specialist in Apache Kafka and Spark. Expert in building real-time data pipelines with 4 years experience.",
-              work_record: [],
-              context: "8 years of professional experience in Data Engineer"
-            },
-            {
-              id: "emp_003",
-              name: "Mike Johnson",
-              role: "Python Backend Developer",
-              type: "employee",
-              identity_context: "Senior backend developer with Django expertise. Strong focus on scalable architecture and API performance.",
-              work_record: [],
-              context: "8 years of professional experience in Python Backend Developer"
-            }
-          ]
-        },
-        {
-          id: "team_002",
-          name: "Infrastructure_Team",
-          type: "team",
-          identity_context: "Team focused on DevOps, cloud infrastructure, and platform engineering",
-          employees: [
-            {
-              id: "emp_004",
-              name: "Sarah Wilson",
-              role: "DevOps Engineer",
-              type: "employee",
-              identity_context: "Kubernetes and Docker expert. AWS certified with 6 years experience in CI/CD and infrastructure automation.",
-              work_record: [],
-              context: "5 years of professional experience in DevOps Engineer"
-            },
-            {
-              id: "emp_005",
-              name: "Tom Brown",
-              role: "DevOps Engineer",
-              type: "employee",
-              identity_context: "Terraform specialist. Expert in infrastructure as code and cloud cost optimization.",
-              work_record: [],
-              context: "5 years of professional experience in DevOps Engineer"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "dept_002",
-      name: "Data_Science",
-      type: "department",
-      identity_context: "Data Science Department specializing in machine learning, data engineering, and analytics",
-      teams: [
-        {
-          id: "team_003",
-          name: "ML_Team",
-          type: "team",
-          identity_context: "Team focused on machine learning model development and deployment",
-          employees: [
-            {
-              id: "emp_006",
-              name: "Emily Chen",
-              role: "ML Engineer",
-              type: "employee",
-              identity_context: "ML Engineer with TensorFlow and PyTorch expertise. Specialized in NLP and computer vision with 5 years experience.",
-              work_record: [],
-              context: "5 years of professional experience in ML Engineer"
-            },
-            {
-              id: "emp_007",
-              name: "David Lee",
-              role: "ML Engineer",
-              type: "employee",
-              identity_context: "MLOps specialist focused on model deployment and monitoring. Strong Python and Kubernetes skills.",
-              work_record: [],
-              context: "4 years of professional experience in ML Engineer"
-            }
-          ]
-        },
-        {
-          id: "team_004",
-          name: "Data_Platform_Team",
-          type: "team",
-          identity_context: "Team focused on data pipelines, ETL, and analytics infrastructure",
-          employees: [
-            {
-              id: "emp_008",
-              name: "Lisa Martinez",
-              role: "Data Engineer",
-              type: "employee",
-              identity_context: "Senior Data Engineer with expertise in Kafka, Airflow, and Spark. 7 years experience in large-scale data systems.",
-              work_record: [],
-              context: "6 years of professional experience in Data Engineer"
-            },
-            {
-              id: "emp_009",
-              name: "Robert Taylor",
-              role: "Data Engineer",
-              type: "employee",
-              identity_context: "Real-time data processing expert. Specialized in stream processing and data quality monitoring.",
-              work_record: [],
-              context: "7 years of professional experience in Data Engineer"
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
+import { useOrganizationData, type OrganizationData } from "@/hooks/use-organization-data"
 
 function OrganizationNode({ data }: { data: any }) {
   const [isHovered, setIsHovered] = useState(false)
@@ -331,6 +194,7 @@ const edgeTypes = {
 interface WorkspaceGraphProps {
   onWorkspaceSelect: (workspaceId: string | null) => void
   selectedWorkspace: string | null
+  organizationData: OrganizationData | null
 }
 
 if (typeof window !== "undefined") {
@@ -346,49 +210,57 @@ if (typeof window !== "undefined") {
   }
 }
 
-function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: WorkspaceGraphProps) {
+function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizationData }: WorkspaceGraphProps) {
   const { fitView } = useReactFlow()
 
   const { initialNodes, initialEdges } = useMemo(() => {
     console.log("🏗️  Building initial nodes and edges...")
     console.log("📌 Selected Workspace:", selectedWorkspace)
+    console.log("📊 Organization Data:", organizationData)
     const nodes: Node[] = []
     const edges: Edge[] = []
 
+    if (!organizationData) {
+      console.log("⚠️ No organization data available, returning empty arrays")
+      return { initialNodes: nodes, initialEdges: edges }
+    }
+
+    console.log("✅ Organization data available, building graph...")
+
     // Add company node at the top center
     nodes.push({
-      id: mockData.id,
+      id: organizationData.id,
       type: "company",
       position: { x: 0, y: -300 },
       width: 320,
       height: 200,
       data: {
-        label: mockData.name,
-        totalDepartments: mockData.departments.length,
-        context: mockData.identity_context,
-        selected: selectedWorkspace === mockData.id,
+        label: organizationData.name,
+        totalDepartments: organizationData.departments.length,
+        context: organizationData.identity_context,
+        selected: selectedWorkspace === organizationData.id,
       },
     })
-    console.log("✅ Created company node:", mockData.id)
+    console.log("✅ Created company node:", organizationData.id)
 
     const departmentSpacing = 600
-    const totalWidth = mockData.departments.length * departmentSpacing
+    const totalWidth = organizationData.departments.length * departmentSpacing
     const startX = -totalWidth / 2 + departmentSpacing / 2
 
-    mockData.departments.forEach((dept, deptIndex) => {
+    organizationData.departments.forEach((dept, deptIndex) => {
       const deptX = startX + deptIndex * departmentSpacing
       const deptY = 100
 
       // Add edge from company to department
       const companyEdge = {
-        id: `${mockData.id}-${dept.id}`,
-        source: mockData.id,
+        id: `${organizationData.id}-${dept.id}`,
+        source: organizationData.id,
         target: dept.id,
         type: "organizationDepartment",
-        animated: selectedWorkspace === mockData.id,
+        animated: selectedWorkspace === organizationData.id,
         style: {
-          stroke: selectedWorkspace === mockData.id ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
-          strokeWidth: selectedWorkspace === mockData.id ? 3 : 2,
+          stroke: selectedWorkspace === organizationData.id ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
+          strokeWidth: selectedWorkspace === organizationData.id ? 3 : 2,
         },
       }
       edges.push(companyEdge)
@@ -493,10 +365,20 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
       teamToEmpEdges: edges.filter((e) => e.type === "teamEmployee").length,
     })
     return { initialNodes: nodes, initialEdges: edges }
-  }, [selectedWorkspace])
+  }, [selectedWorkspace, organizationData])
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+
+  // Update nodes and edges when organizationData changes
+  useEffect(() => {
+    console.log("🔄 Updating graph with new data:", {
+      nodesCount: initialNodes.length,
+      edgesCount: initialEdges.length,
+    })
+    setNodes(initialNodes)
+    setEdges(initialEdges)
+  }, [initialNodes, initialEdges, setNodes, setEdges])
 
   // Debug: Log current state whenever it changes
   useEffect(() => {
@@ -541,6 +423,8 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
   useMemo(() => {
     console.log("🔄 Updating nodes and edges based on selection:", selectedWorkspace)
 
+    if (!organizationData) return
+
     setNodes((nds) =>
       nds.map((node) => {
         const selected = node.id === selectedWorkspace
@@ -557,8 +441,8 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
 
     setEdges((eds) =>
       eds.map((edge) => {
-        const isCompanySelected = selectedWorkspace === mockData.id
-        const isEdgeFromCompany = edge.source === mockData.id
+        const isCompanySelected = selectedWorkspace === organizationData.id
+        const isEdgeFromCompany = edge.source === organizationData.id
         const isTargetSelected = edge.target === selectedWorkspace
         const isSourceSelected = edge.source === selectedWorkspace
         const shouldAnimate = isTargetSelected || isSourceSelected || (isCompanySelected && isEdgeFromCompany)
@@ -583,7 +467,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
         }
       }),
     )
-  }, [selectedWorkspace, setNodes, setEdges])
+  }, [selectedWorkspace, organizationData, setNodes, setEdges])
 
   const onNodeClick = useCallback(
     (_: any, node: Node) => {
@@ -606,6 +490,19 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace }: Workspace
     }, 100)
     return () => clearTimeout(timer)
   }, [fitView])
+
+  if (!organizationData) {
+    return (
+      <div className="w-full h-full bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-flex p-4 rounded-full bg-primary/10 mb-4">
+            <Building className="h-8 w-8 text-primary animate-pulse" />
+          </div>
+          <p className="text-sm text-muted-foreground">Loading organization data...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="w-full h-full bg-background">
