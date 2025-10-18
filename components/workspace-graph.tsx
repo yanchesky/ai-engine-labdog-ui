@@ -231,7 +231,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
     nodes.push({
       id: organizationData.id,
       type: "company",
-      position: { x: 0, y: -300 },
+      position: { x: 0, y: 0 },
       width: 320,
       height: 200,
       data: {
@@ -249,7 +249,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
 
     organizationData.departments.forEach((dept, deptIndex) => {
       const deptX = startX + deptIndex * departmentSpacing
-      const deptY = 100
+      const deptY = 600
 
       // Add edge from company to department
       const companyEdge = {
@@ -280,7 +280,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
       })
 
       // Stagger teams vertically to prevent overlap between departments
-      const baseTeamYOffset = 400
+      const baseTeamYOffset = 1400
       const yStagger = deptIndex === 1 ? -100 : 0
       const teamYOffset = baseTeamYOffset + yStagger
 
@@ -318,42 +318,56 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
         }
         edges.push(teamEdge)
 
-        // Add employees for this team
-        const employeeSpacing = 280
-        const employeeStartX = teamX - ((team.employees.length - 1) * employeeSpacing) / 2
-        const employeeY = teamY + 350
+        // Add employees for this team - only if the team is selected
+        // Check if this team is selected OR if an employee from this team is selected
+        const isTeamSelected = team.id === selectedWorkspace
+        const isEmployeeFromTeamSelected = team.employees.some((e) => e.id === selectedWorkspace)
+        const shouldShowEmployees = isTeamSelected || isEmployeeFromTeamSelected
 
-        team.employees.forEach((employee, empIndex) => {
-          const empX = employeeStartX + empIndex * employeeSpacing
+        if (shouldShowEmployees) {
+          // Arrange employees in a grid layout
+          const employeesPerRow = 3 // Distribute employees across multiple rows
+          const employeeSpacingX = 350
+          const employeeSpacingY = 280
 
-          nodes.push({
-            id: employee.id,
-            type: "employee",
-            position: { x: empX, y: employeeY },
-            width: 220,
-            height: 140,
-            data: {
-              label: employee.name,
-              role: employee.role,
-              identity_context: employee.identity_context,
-              experience: employee.context,
-              selected: employee.id === selectedWorkspace,
-            },
+          team.employees.forEach((employee, empIndex) => {
+            const row = Math.floor(empIndex / employeesPerRow)
+            const col = empIndex % employeesPerRow
+
+            // Calculate position in grid
+            const gridWidth = Math.min(team.employees.length, employeesPerRow) * employeeSpacingX
+            const empX = teamX - gridWidth / 2 + col * employeeSpacingX + employeeSpacingX / 2
+            const empY = teamY + 600 + row * employeeSpacingY
+
+            nodes.push({
+              id: employee.id,
+              type: "employee",
+              position: { x: empX, y: empY },
+              width: 220,
+              height: 140,
+              data: {
+                label: employee.name,
+                role: employee.role,
+                identity_context: employee.identity_context,
+                experience: employee.context,
+                selected: employee.id === selectedWorkspace,
+              },
+            })
+
+            const employeeEdge = {
+              id: `${team.id}-${employee.id}`,
+              source: team.id,
+              target: employee.id,
+              type: "teamEmployee",
+              animated: employee.id === selectedWorkspace,
+              style: {
+                stroke: employee.id === selectedWorkspace ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
+                strokeWidth: employee.id === selectedWorkspace ? 3 : 2,
+              },
+            }
+            edges.push(employeeEdge)
           })
-
-          const employeeEdge = {
-            id: `${team.id}-${employee.id}`,
-            source: team.id,
-            target: employee.id,
-            type: "teamEmployee",
-            animated: employee.id === selectedWorkspace,
-            style: {
-              stroke: employee.id === selectedWorkspace ? "hsl(217 91% 60%)" : "hsl(240 5% 64%)",
-              strokeWidth: employee.id === selectedWorkspace ? 3 : 2,
-            },
-          }
-          edges.push(employeeEdge)
-        })
+        }
       })
     })
 
