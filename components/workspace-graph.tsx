@@ -68,29 +68,32 @@ function OrganizationNode({ data }: { data: any }) {
 
 function DepartmentNode({ data }: { data: any }) {
   const [isHovered, setIsHovered] = useState(false)
+  const isExpanded = isHovered || data.selected
 
   return (
-    <>
+    <div className={cn(isExpanded && "relative z-50")} style={isExpanded ? { zIndex: 1000 } : undefined}>
       <Handle type="target" position={Position.Top} />
       <Handle type="source" position={Position.Bottom} />
       <Card
         className={cn(
-          "p-6 min-w-[280px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
-          data.selected ? "border-primary shadow-xl shadow-primary/40" : "border-border hover:border-primary/50",
+          "p-6 min-w-[280px] border-[3px] transition-all duration-300 hover:scale-105 cursor-pointer shadow-lg",
+          data.selected
+            ? "border-primary shadow-2xl shadow-primary/50 bg-primary/5"
+            : "border-primary/40 hover:border-primary/70 hover:shadow-xl",
         )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
       <div className="flex items-center gap-3 mb-2">
-        <div className="p-3 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 ring-2 ring-primary/20">
+        <div className="p-3 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 ring-2 ring-primary/40">
           <Building2 className="h-7 w-7 text-primary" />
         </div>
         <div className="flex-1">
           <h3 className="font-bold text-lg text-foreground">{data.label}</h3>
-          <p className="text-sm text-muted-foreground">{data.teams} teams</p>
+          <p className="text-sm text-muted-foreground font-medium">{data.teams} teams</p>
         </div>
       </div>
-      {isHovered && (
+      {isExpanded && (
         <div className="mt-4 pt-4 border-t border-border space-y-3">
           <div className="mt-2">
             <p className="text-xs text-muted-foreground">{data.context}</p>
@@ -98,20 +101,20 @@ function DepartmentNode({ data }: { data: any }) {
         </div>
       )}
       </Card>
-    </>
+    </div>
   )
 }
 
 function TeamNode({ data }: { data: any }) {
   const [isHovered, setIsHovered] = useState(false)
+  const isExpanded = isHovered || data.selected
 
   return (
-    <>
-      <Handle type="target" position={Position.Top} />
-      <Handle type="source" position={Position.Bottom} />
+    <div className={cn(isExpanded && "relative z-50")} style={isExpanded ? { zIndex: 1000 } : undefined}>
+      <Handle type="target" position={Position.Top} style={{ top: -2 }} />
       <Card
         className={cn(
-          "p-4 min-w-[240px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
+          "p-4 min-w-[240px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer relative",
         data.selected ? "border-primary shadow-lg shadow-primary/30" : "border-border hover:border-primary/40",
       )}
       onMouseEnter={() => setIsHovered(true)}
@@ -126,7 +129,7 @@ function TeamNode({ data }: { data: any }) {
           <p className="text-xs text-muted-foreground">{data.employeeCount} employees</p>
         </div>
       </div>
-      {isHovered && (
+      {isExpanded && (
         <div className="mt-3 pt-3 border-t border-border space-y-3">
           <div className="mt-2">
             <p className="text-xs text-muted-foreground">{data.context}</p>
@@ -134,20 +137,27 @@ function TeamNode({ data }: { data: any }) {
         </div>
       )}
       </Card>
-    </>
+      <Handle type="source" position={Position.Bottom} style={{ bottom: -8, position: 'absolute' }} />
+    </div>
   )
 }
 
 function EmployeeNode({ data }: { data: any }) {
   const [isHovered, setIsHovered] = useState(false)
+  const isExpanded = isHovered || data.selected
+  const isRelevant = data.relevantPerson
 
   return (
-    <>
+    <div className={cn(isExpanded && "relative z-50")} style={isExpanded ? { zIndex: 1000 } : undefined}>
       <Handle type="target" position={Position.Top} />
       <Card
         className={cn(
-          "p-4 min-w-[220px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
-          data.selected ? "border-primary shadow-md shadow-primary/20" : "border-border hover:border-primary/30",
+          "p-4 min-w-[220px] max-w-[300px] border-2 transition-all duration-300 hover:scale-105 cursor-pointer",
+          data.selected
+            ? "border-primary shadow-md shadow-primary/20"
+            : isRelevant
+              ? "border-yellow-400 shadow-lg shadow-yellow-400/40 bg-yellow-50/60 ring-2 ring-yellow-400/30 hover:shadow-yellow-400/60 hover:ring-yellow-400/40"
+              : "border-border hover:border-primary/30",
         )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -160,21 +170,32 @@ function EmployeeNode({ data }: { data: any }) {
           <h4 className="font-semibold text-sm text-foreground">{data.label}</h4>
           <p className="text-xs text-muted-foreground">{data.role}</p>
         </div>
+        {isRelevant && (
+          <Badge className="text-xs bg-yellow-100 text-yellow-800 border-yellow-300 font-semibold">
+            ⭐ {data.relevanceScore}%
+          </Badge>
+        )}
       </div>
-      {isHovered && (
+      {isExpanded && (
         <div className="mt-3 pt-3 border-t border-border space-y-2">
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">{data.identity_context}</p>
+            <p className="text-xs text-muted-foreground break-words">{data.identity_context}</p>
           </div>
+          {isRelevant && data.justification && (
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-foreground">Why relevant:</p>
+              <p className="text-xs text-muted-foreground bg-muted p-2 rounded border break-words">{data.justification}</p>
+            </div>
+          )}
           <div className="space-y-1">
-            <Badge variant="secondary" className="text-xs px-2 py-0.5">
+            <div className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground break-words max-w-full">
               {data.experience}
-            </Badge>
+            </div>
           </div>
         </div>
       )}
       </Card>
-    </>
+    </div>
   )
 }
 
@@ -191,10 +212,20 @@ const edgeTypes = {
   teamEmployee: DepartmentTeamEdge,
 }
 
+interface PersonResult {
+  object_id: string
+  object_type: string
+  name: string
+  role: string
+  justification: string
+  relevance_score: number
+}
+
 interface WorkspaceGraphProps {
   onWorkspaceSelect: (workspaceId: string | null) => void
   selectedWorkspace: string | null
   organizationData: OrganizationData | null
+  relevantPeople: PersonResult[]
 }
 
 if (typeof window !== "undefined") {
@@ -210,13 +241,14 @@ if (typeof window !== "undefined") {
   }
 }
 
-function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizationData }: WorkspaceGraphProps) {
+function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizationData, relevantPeople }: WorkspaceGraphProps) {
   const { fitView } = useReactFlow()
 
   const { initialNodes, initialEdges } = useMemo(() => {
     console.log("🏗️  Building initial nodes and edges...")
     console.log("📌 Selected Workspace:", selectedWorkspace)
     console.log("📊 Organization Data:", organizationData)
+    console.log("👥 Relevant People:", relevantPeople)
     const nodes: Node[] = []
     const edges: Edge[] = []
 
@@ -227,6 +259,9 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
 
     console.log("✅ Organization data available, building graph...")
 
+    // Create a map of relevant people by object_id for easy lookup
+    const relevantPeopleMap = new Map(relevantPeople.map(person => [person.object_id, person]))
+
     // Add company node at the top center
     nodes.push({
       id: organizationData.id,
@@ -234,6 +269,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
       position: { x: 0, y: 0 },
       width: 320,
       height: 200,
+      zIndex: selectedWorkspace === organizationData.id ? 1000 : 20,
       data: {
         label: organizationData.name,
         totalDepartments: organizationData.departments.length,
@@ -243,13 +279,13 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
     })
     console.log("✅ Created company node:", organizationData.id)
 
-    const departmentSpacing = 600
+    const departmentSpacing = 800
     const totalWidth = organizationData.departments.length * departmentSpacing
     const startX = -totalWidth / 2 + departmentSpacing / 2
 
     organizationData.departments.forEach((dept, deptIndex) => {
       const deptX = startX + deptIndex * departmentSpacing
-      const deptY = 600
+      const deptY = 800
 
       // Add edge from company to department
       const companyEdge = {
@@ -271,6 +307,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
         position: { x: deptX, y: deptY },
         width: 280,
         height: 150,
+        zIndex: selectedWorkspace === dept.id ? 1000 : 10,
         data: {
           label: dept.name,
           teams: dept.teams.length,
@@ -280,11 +317,11 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
       })
 
       // Stagger teams vertically to prevent overlap between departments
-      const baseTeamYOffset = 1400
-      const yStagger = deptIndex === 1 ? -100 : 0
+      const baseTeamYOffset = 1600
+      const yStagger = deptIndex === 1 ? -400 : 0
       const teamYOffset = baseTeamYOffset + yStagger
 
-      const teamSpacing = 400
+      const teamSpacing = 500
       const teamStartX = deptX - ((dept.teams.length - 1) * teamSpacing) / 2
 
       dept.teams.forEach((team, teamIndex) => {
@@ -297,6 +334,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
           position: { x: teamX, y: teamY },
           width: 300,
           height: 180,
+          zIndex: team.id === selectedWorkspace ? 1000 : 5,
           data: {
             label: team.name,
             employeeCount: team.employees.length,
@@ -318,26 +356,35 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
         }
         edges.push(teamEdge)
 
-        // Add employees for this team - only if the team is selected
+        // Add employees for this team
         // Check if this team is selected OR if an employee from this team is selected
         const isTeamSelected = team.id === selectedWorkspace
         const isEmployeeFromTeamSelected = team.employees.some((e) => e.id === selectedWorkspace)
-        const shouldShowEmployees = isTeamSelected || isEmployeeFromTeamSelected
+        const shouldShowAllEmployees = isTeamSelected || isEmployeeFromTeamSelected
 
-        if (shouldShowEmployees) {
+        // Get relevant employees from this team
+        const relevantEmployeesFromTeam = team.employees.filter(emp => relevantPeopleMap.has(emp.id))
+
+        // Show all employees if team is selected, or show only relevant employees
+        const employeesToShow = shouldShowAllEmployees ? team.employees : relevantEmployeesFromTeam
+
+        if (employeesToShow.length > 0) {
           // Arrange employees in a grid layout
           const employeesPerRow = 3 // Distribute employees across multiple rows
           const employeeSpacingX = 350
           const employeeSpacingY = 280
 
-          team.employees.forEach((employee, empIndex) => {
+          employeesToShow.forEach((employee, empIndex) => {
             const row = Math.floor(empIndex / employeesPerRow)
             const col = empIndex % employeesPerRow
 
             // Calculate position in grid
-            const gridWidth = Math.min(team.employees.length, employeesPerRow) * employeeSpacingX
+            const gridWidth = Math.min(employeesToShow.length, employeesPerRow) * employeeSpacingX
             const empX = teamX - gridWidth / 2 + col * employeeSpacingX + employeeSpacingX / 2
             const empY = teamY + 600 + row * employeeSpacingY
+
+            const relevantPerson = relevantPeopleMap.get(employee.id)
+            const isRelevant = !!relevantPerson
 
             nodes.push({
               id: employee.id,
@@ -345,12 +392,16 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
               position: { x: empX, y: empY },
               width: 220,
               height: 140,
+              zIndex: employee.id === selectedWorkspace ? 1000 : 1,
               data: {
                 label: employee.name,
                 role: employee.role,
                 identity_context: employee.identity_context,
                 experience: employee.context,
                 selected: employee.id === selectedWorkspace,
+                relevantPerson: isRelevant,
+                relevanceScore: relevantPerson?.relevance_score,
+                justification: relevantPerson?.justification,
               },
             })
 
@@ -379,7 +430,7 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
       teamToEmpEdges: edges.filter((e) => e.type === "teamEmployee").length,
     })
     return { initialNodes: nodes, initialEdges: edges }
-  }, [selectedWorkspace, organizationData])
+  }, [selectedWorkspace, organizationData, relevantPeople])
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
@@ -498,12 +549,29 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
     [onWorkspaceSelect, selectedWorkspace],
   )
 
+  // No initial fitView - only zoom when backend returns relevant people
+
+  // Auto-zoom to relevant people when they're found
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fitView({ duration: 200, padding: 0.2 })
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [fitView])
+    if (relevantPeople.length > 0) {
+      const timer = setTimeout(() => {
+        // Find nodes corresponding to relevant people
+        const relevantNodeIds = relevantPeople.map(person => person.object_id)
+        const relevantNodes = nodes.filter(node => relevantNodeIds.includes(node.id))
+
+        if (relevantNodes.length > 0) {
+          // Use fitView with the relevant nodes to zoom to them
+          fitView({
+            duration: 800,
+            padding: 0.1,
+            nodes: relevantNodes,
+          })
+        }
+      }, 300) // Small delay to ensure nodes are rendered
+
+      return () => clearTimeout(timer)
+    }
+  }, [relevantPeople, nodes, fitView])
 
   if (!organizationData) {
     return (
@@ -536,8 +604,6 @@ function WorkspaceGraphInner({ onWorkspaceSelect, selectedWorkspace, organizatio
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={true}
-        fitView
-        fitViewOptions={{ padding: 0.2 }}
       >
         <Background color="hsl(var(--muted))" gap={20} size={1} />
         <Controls className="bg-card border-border shadow-lg" />
